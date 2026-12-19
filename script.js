@@ -45,14 +45,6 @@ const io = new IntersectionObserver((entries) => {
 
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-// ── Set min date for date picker ─────────────────────────────
-const dateInput = document.getElementById('date');
-if (dateInput) {
-  const today = new Date();
-  today.setDate(today.getDate() + 1);
-  dateInput.min = today.toISOString().split('T')[0];
-}
-
 // ── Booking form ─────────────────────────────────────────────
 const form = document.getElementById('bookingForm');
 const formSuccess = document.getElementById('formSuccess');
