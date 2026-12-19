@@ -46,6 +46,14 @@ const io = new IntersectionObserver((entries) => {
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
 // ── Booking form ─────────────────────────────────────────────
+const EMAILJS_SERVICE_ID = 'service_mf53oe8';
+const EMAILJS_TEMPLATE_ID = 'template_2cirzd6';
+const EMAILJS_PUBLIC_KEY = '-hOnTJ9MigwQjlNg_';
+
+if (window.emailjs) {
+  emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+}
+
 const form = document.getElementById('bookingForm');
 const formSuccess = document.getElementById('formSuccess');
 const successName = document.getElementById('successName');
@@ -73,18 +81,35 @@ if (form) {
     }
 
     const prenom = document.getElementById('prenom').value.trim();
+    const serviceSelect = document.getElementById('service');
+    const serviceLabel = serviceSelect.selectedOptions[0]?.textContent || '';
 
-    // Simulate sending (replace with real fetch/email service)
+    const templateParams = {
+      prenom,
+      nom: document.getElementById('nom').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      tel: document.getElementById('tel').value.trim() || 'Non renseigné',
+      service: serviceLabel,
+      message: document.getElementById('message').value.trim() || 'Aucun message',
+    };
+
     const btn = form.querySelector('[type="submit"]');
     btn.disabled = true;
     btn.textContent = 'Envoi en cours…';
 
-    setTimeout(() => {
-      form.hidden = true;
-      successName.textContent = prenom;
-      formSuccess.classList.add('visible');
-      formSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 900);
+    emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+      .then(() => {
+        form.hidden = true;
+        successName.textContent = prenom;
+        formSuccess.classList.add('visible');
+        formSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      })
+      .catch((err) => {
+        console.error('EmailJS error:', err);
+        btn.disabled = false;
+        btn.textContent = 'Envoyer ma demande';
+        alert("Une erreur est survenue lors de l'envoi. Merci de réessayer ou de nous contacter par téléphone.");
+      });
   });
 
   // ── Remove error on input ──────────────────────────────────
